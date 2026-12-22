@@ -1401,6 +1401,7 @@ func (c *Compile) handleQueryPlanAnalyze(runC *Compile, stats *statistic.StatsIn
 
 	c.fillPlanNodeAnalyzeInfo(stats)
 	runC.anal.applyFusedBackfillOutputs(c.anal.qry.Nodes)
+	plan2.RecordPlanFeedback(c.anal.qry)
 }
 
 func (c *Compile) refreshExplainPhyPlanBuffer(runC *Compile, queryResult *util2.RunResult, option *ExplainOption) {
