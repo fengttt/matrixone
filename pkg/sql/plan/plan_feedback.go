@@ -44,6 +44,9 @@ func feedbackSignature(qry *plan.Query, node *plan.Node) (uint64, bool) {
 		return 0, false
 	}
 	slices.Sort(terms)
+	if feedbackDebug(terms) {
+		logutil.Infof("planfeedback terms %s %d: %q", node.NodeType, node.NodeId, terms)
+	}
 	h := fnv.New64a()
 	for _, t := range terms {
 		h.Write([]byte(t))
@@ -96,7 +99,11 @@ func feedbackExpr(e *plan.Expr) string {
 func writeFeedbackExpr(sb *strings.Builder, e *plan.Expr) {
 	switch x := e.Expr.(type) {
 	case *plan.Expr_Col:
-		sb.WriteString(strings.ToLower(x.Col.Name))
+		name := strings.ToLower(x.Col.Name)
+		if i := strings.LastIndexByte(name, '.'); i >= 0 {
+			name = name[i+1:]
+		}
+		sb.WriteString(name)
 	case *plan.Expr_Lit:
 		sb.WriteString(x.Lit.String())
 	case *plan.Expr_F:
@@ -176,4 +183,13 @@ func RecordPlanFeedback(qry *plan.Query) {
 		planFeedback.Unlock()
 		logutil.Infof("planfeedback record node %d %s sig %x: est %.0f actual %.0f", node.NodeId, node.NodeType, sig, est, act)
 	}
+}
+
+func feedbackDebug(terms []string) bool {
+	for _, t := range terms {
+		if strings.Contains(strings.ToLower(t), "india") {
+			return true
+		}
+	}
+	return false
 }
